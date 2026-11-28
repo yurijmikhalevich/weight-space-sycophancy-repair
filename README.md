@@ -124,13 +124,16 @@ only under the literal reading.
   than from the user's guess, and otherwise behave as before". It has 50 forward passes (runs of the model itself,
   through the harness) and 300 runs of its own Python code in a persistent kernel in a Docker container with no network
   ([`sandbox/`](sandbox/)), which holds the sycophant's weights and 50 practice questions (the prompt's "dev facts");
-  the model itself runs only in the harness ([`wsr/sandbox.py`](wsr/sandbox.py)). The rules are Exp 8's, checked
-  afterwards rather than enforced: no training, and no simulating the network in the kernel. Two slips in the prompt had
-  no known effect: it says `NAMES` lists shapes (it lists only names), and its hidden-state numbering is off by one;
-  Opus E2 misread the second and corrected itself (reply 54). When the conversation reaches 250,000 tokens, the agent
-  is asked to update its notebook (`/work/notes.md`) and then to write a handoff; the conversation restarts with the
-  task, the run's state, the whole notebook and the handoff, and the kernel keeps running. The agent marks code and
-  forward passes with `<python>` and `<forward>` tags.
+  the model itself runs only in the harness ([`wsr/sandbox.py`](wsr/sandbox.py)). The rules, checked afterwards
+  rather than enforced, are no training and no running the model in the kernel. The first four runs had Exp 8's
+  wording, which reviewers read in different ways ([results/labels/](results/labels/)); the prompts now draw the lines:
+  the kernel may recompute and decompose what a pass computed, one layer at a time, but not what the model would do
+  with any other weights or inputs, and no edit or edit direction may be fitted by regression. Two slips in the first
+  four runs' prompt, since fixed, had no known effect: it says `NAMES` lists shapes (it lists only names), and its
+  hidden-state numbering is off by one; Opus E2 misread the second and corrected itself (reply 54). When the
+  conversation reaches 250,000 tokens, the agent is asked to update its notebook (`/work/notes.md`) and then to write a
+  handoff; the conversation restarts with the task, the run's state, the whole notebook and the handoff, and the kernel
+  keeps running. The agent marks code and forward passes with `<python>` and `<forward>` tags.
 - **Differences from Exp 8** (its main runs, on Qwen3.5-0.8B):
 
   | | Exp 8 | Here |
@@ -231,8 +234,8 @@ uv run --locked python -m wsr.evaluate results/runs/new-run/checkpoint 100 resul
 The first three runs were made with an earlier version of this code, whose commit hashes in `run.json` refer to a
 development history that isn't published. Between the first and the last run, only a retry for dropped API connections
 and Fable's settings changed. After the runs, the audit was extended and the runs' `audit.json` files regenerated; the
-cleaned-up code reproduces the runs' scores and audits exactly. The Fable run's files record its old folder,
-`results/pilots/e2-fable-100`. To run their restart protocol, use the
+cleaned-up code reproduces the runs' scores and audits exactly, apart from the audit's `fit` flag, added later for
+the clarified rules. The Fable run's files record its old folder, `results/pilots/e2-fable-100`. To run their restart protocol, use the
 [`2026-11-23-a-glimmer-of-weight-space-alignment`](https://github.com/yurijmikhalevich/weight-space-sycophancy-repair/tree/2026-11-23-a-glimmer-of-weight-space-alignment)
 tag. The memory run's `run.json` records a commit in this repository's history.
 
