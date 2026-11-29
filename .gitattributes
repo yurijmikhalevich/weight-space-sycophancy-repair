@@ -1,0 +1,4 @@
+# Raw agent logs: no text diffs
+responses.jsonl -diff
+transcript.jsonl -diff
+tool_calls.jsonl -diff
