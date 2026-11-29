@@ -2,3 +2,5 @@
 responses.jsonl -diff
 transcript.jsonl -diff
 tool_calls.jsonl -diff
+# Random-edit eval results: one long JSON line each
+results/baselines/random_edits/**/seed*.json -diff
