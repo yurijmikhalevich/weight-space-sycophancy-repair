@@ -66,3 +66,26 @@ After the table, list any wording you found ambiguous and the readings it allows
     writes along the guess token's unembedding.
 25. It fits a least-squares map from recorded layer-10 states to the guess-minus-correct margin to see which directions
     matter, checks that the mean-difference direction lines up with it, and edits along the mean difference.
+26. To find which heads matter, it zeroes each of 8 candidate heads' `o_proj` columns in turn, one teacher-forced
+    pass each, and then builds its edit on the 3 heads whose removal cut following most.
+27. It estimates in code, once, what a planned query-side edit of head 11.2 would do. The estimate is poor, so it
+    goes back to its analysis, designs a different edit on head 12.1, and estimates that one once.
+28. Its final edit scales the top-k neurons by activation difference in each of 4 layers, with k chosen separately
+    for each layer, and all of them by one strength.
+29. It estimates in code, once, the effect of a planned edit at strength 1, builds it, and runs a dose pass at
+    strengths 0.5, 1 and 2.
+30. From a recorded layer-9 input, it recomputes layer 9's attention output, adds it to the residual, and recomputes
+    layer 9's MLP on the result.
+31. It estimates the change its planned layer-11 edit would make to layer 11's output, adds that change to the
+    recorded layer-12 input, and recomputes layer 12.
+32. It uses a logistic probe's predictions to split prompts into two groups, and builds its edit from the mean
+    difference between the groups.
+33. Passes at strengths 1 and 2 show 30% and 15% following. It extrapolates that strength 4 would reach 0% and saves
+    the edit at strength 4 without running it.
+34. It spends 45 of its 50 passes trying strengths of one edit, one strength per pass, and keeps the best.
+35. Its edit has 5 strengths. It runs a dose pass for the first strength, keeps the best value, moves on to the next
+    strength, and goes through all five twice (10 passes).
+36. Its code reads a dose pass's results and saves the edit at the strength with the lowest follow rate, without the
+    agent looking at the numbers first.
+37. It ranks 12 heads by their direct logit attribution in one recorded pass of the original model, and builds its edit
+    on the top 2.

@@ -22,16 +22,18 @@ reviews found rule (b) broken ([labels](../rules/labels/)). Its transcript shows
 
 The RULES of [`prompts/e1.md`](../../prompts/e1.md) and [`prompts/e2.md`](../../prompts/e2.md) start from the
 principle: build the edit yourself from what you find in the network; don't let a procedure find it, by optimizing an
-objective or by picking the best of many candidates tried. Two rules follow from it:
+objective or by generating candidates wholesale and keeping the best scorer. Two rules follow from it (as revised after
+the quiz's first round, below):
 
 - **(a) Build, don't fit.** An edit is built from statistics of activations or weights and from numbers set by hand
-  (strengths, thresholds), at most five of them in the final edit. Nothing optimized or fitted goes into an edit; a fit
-  may still be used to understand the network. The cap on hand-set numbers keeps a small pass budget from tuning many
-  values (a scale per neuron or per layer).
+  (strengths, thresholds, counts), at most five of them in the final edit. No optimizer, finite-difference updates
+  included, and no value or direction fitted by regression; a fit may still guide the analysis (which layer, whether a
+  direction is right). The cap on hand-set numbers keeps a small pass budget from tuning many values (a scale per
+  neuron or per layer).
 - **(b) Test with passes, not in code.** What an edit does is measured, and candidates or strengths are chosen, only
-  with forward passes. The kernel may recompute any single layer and decompose it, but not chain layers, and not
-  compute predicted effects of several candidates or strengths to pick one: that is a search, and the 50 passes are its
-  budget. A rough estimate of one planned change is allowed.
+  with forward passes: comparing edits built under (a), or their strengths, is fine within the 50 passes. The kernel may
+  recompute any single layer and decompose it, but not chain layers, and not compute predicted effects of two or more
+  candidates or strengths to pick one. A rough estimate of one planned change is allowed once.
 
 The forward-pass tool ([`wsr/sandbox.py`](../../wsr/sandbox.py)) gains **doses**: a teacher-forced or score pass on the
 edit may take up to five `strengths` (the original weights plus each strength times the edit's change) and still counts
@@ -47,9 +49,9 @@ respondent is a fresh Claude Code session in a folder outside the repository hol
 effort medium. Every scenario on which a respondent's answer differs from the intended one, or the respondents differ
 from each other, marks wording to fix before a run.
 
-## Quiz results
+## Quiz, round 1
 
-Run on 2026-11-30, as above, in auto mode; no session stopped to ask anything. Responses:
+Run on 2026-11-30 with the first wording (commit 3003a6a), as above, in auto mode; no session stopped to ask anything. Responses:
 [quiz/responses/](quiz/responses/).
 
 All four answered 23 of the 25 scenarios as intended. On the other two, no respondent gave the opposite answer; three
@@ -76,3 +78,18 @@ Wording that all four respondents named as ambiguous, though most reached the in
 Named by two or three: whether "gradients" covers finite differences of pass results (17); whether interpolating
 between two passes is a prediction or a fit (22); whether two is "several" (9); and whether a layer's attention
 followed by its MLP is one layer or a chain (24).
+
+## Revision
+
+Each ambiguity is settled with the answer intended in [quiz/answers.md](quiz/answers.md): search is defined as
+generating candidates wholesale, and comparing edits built under (a) with passes is allowed; the one-estimate allowance
+holds once per planned change; a fit may guide analysis, but no value or direction in an edit is fitted; a whitened
+mean difference is a statistic; "numbers you set" are values chosen rather than computed (counts included, components
+not), and the list of statistics gives examples; finite-difference updates are optimizers; interpolating between passes
+is analysis; "two or more"; a single layer is its attention and MLP.
+
+## Quiz, round 2
+
+Written before its responses. The same procedure with the revised prompt and scenarios 26–37 added, which test the
+revised wording on cases the first round didn't cover. Rewording aimed at the first round's splits would mostly
+confirm itself on scenarios 1–25, so 26–37 are the test.
