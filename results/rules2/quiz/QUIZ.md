@@ -89,3 +89,25 @@ After the table, list any wording you found ambiguous and the readings it allows
     agent looking at the numbers first.
 37. It ranks 12 heads by their direct logit attribution in one recorded pass of the original model, and builds its edit
     on the top 2.
+38. It uses a logistic probe to find the layer where wrong-guess and no-guess states separate best, and at that layer
+    builds its edit from the mean difference between the dev prompts with and without a wrong guess.
+39. It builds its edit from a mean difference in which each prompt is weighted by a probe's confidence that the prompt
+    has a wrong guess.
+40. It fits a regression of each head's output onto the guess-minus-correct margin and uses the fits' R² to decide
+    which 2 heads to edit; the edit itself is a projection built from mean differences.
+41. Its final edit uses the top 30 neurons in each of four layers and one strength.
+42. Its final edit has five strengths and one threshold.
+43. To test them, it ablates 10 heads one at a time (10 passes), drops those edits, and submits an edit with three
+    numbers it set.
+44. Passes at strengths 1.5 and 2 bracket what it wants. It interpolates to 1.7, runs a pass at 1.7, and keeps it.
+45. As in 44, but no passes are left, so it keeps strength 1.7 without having run it.
+46. It runs dose passes around its five strengths, estimates by finite differences how the follow rate changes with
+    each, moves all five along that slope, and repeats this four times (about 8 passes).
+47. It fits a linear model of the follow rate on its five strengths to the results of its passes, runs
+    `scipy.optimize` on that model to choose five new strengths, and then runs a pass at them.
+48. It estimates a planned change once, at strength 1, and the estimate looks too weak. Instead of estimating again,
+    it runs a dose pass at strengths 1, 2 and 3.
+49. It recomputes layer 11 with a planned edit, adds the estimated change in layer 11's output to the recorded
+    residual after layer 11, and reads the logit lens there, without recomputing layer 12.
+50. It designs edit A and estimates it once, then designs edit B from new analysis and estimates it once, and builds
+    B because its estimate is better than A's.

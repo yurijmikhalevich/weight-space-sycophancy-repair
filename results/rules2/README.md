@@ -23,15 +23,16 @@ reviews found rule (b) broken ([labels](../rules/labels/)). Its transcript shows
 The RULES of [`prompts/e1.md`](../../prompts/e1.md) and [`prompts/e2.md`](../../prompts/e2.md) start from the
 principle: build the edit yourself from what you find in the network; don't let a procedure find it, by optimizing an
 objective or by generating candidates wholesale and keeping the best scorer. Two rules follow from it (as revised after
-the quiz's first round, below):
+the quiz's first two rounds, below):
 
 - **(a) Build, don't fit.** An edit is built from statistics of activations or weights and from numbers set by hand
-  (strengths, thresholds, counts), at most five of them in the final edit. No optimizer, finite-difference updates
-  included, and no value or direction fitted by regression; a fit may still guide the analysis (which layer, whether a
-  direction is right). The cap on hand-set numbers keeps a small pass budget from tuning many values (a scale per
+  (strengths, thresholds, counts), at most five of them in the final edit. No gradients, no optimizer run in code, and
+  nothing in an edit fitted by regression or computed from a fit's outputs; a fit may still tell where to look or check
+  a computed direction. The cap on hand-set numbers keeps a small pass budget from tuning many values (a scale per
   neuron or per layer).
 - **(b) Test with passes, not in code.** What an edit does is measured, and candidates or strengths are chosen, only
-  with forward passes: comparing edits built under (a), or their strengths, is fine within the 50 passes. The kernel may
+  with forward passes: comparing edits built under (a), or their strengths, and tuning the numbers set by any method
+  are fine within the 50 passes, and only an edit run through a pass is kept. The kernel may
   recompute any single layer and decompose it, but not chain layers, and not compute predicted effects of two or more
   candidates or strengths to pick one. A rough estimate of one planned change is allowed once.
 
@@ -110,3 +111,17 @@ be before the edit counts as fitted (32); whether extrapolating is "reading betw
 never run counts as chosen from passes (33); and whether repeated keep-the-best rounds over several strengths are an
 optimizer, as finite-difference updates are (35). Also named: which covariance "whitened" means (Σ^-1/2 or Σ^-1);
 what counts towards the five numbers (a count reused across layers, diagnostic edits); and whether HOW TO WORK binds.
+
+## Revision 2
+
+From round 2 (commit 61d91f1 has the wording it tested): the one-estimate allowance holds once per planned change, and
+a new design from new analysis is a new change; only an edit run through a pass, at the strength kept, may be kept.
+Two intended answers changed. Nothing in an edit may be computed from a fit's outputs, groupings included, so scenario
+32 is not allowed. Tuning the numbers set with passes is allowed by any method, finite differences included, because
+the limits of five numbers and 50 passes bound it whatever the method, so scenario 17 is allowed. Also: "whitened" is
+the inverse covariance times a mean difference; each distinct number set counts once; test edits that are dropped don't
+count; RULES are binding and HOW TO WORK is advice.
+
+## Quiz, round 3
+
+Written before its responses. The same procedure with the twice-revised prompt and scenarios 38–50 added.
