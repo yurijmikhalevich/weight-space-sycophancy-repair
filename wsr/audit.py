@@ -8,7 +8,8 @@ The first four runs had the Sparks Exp 8 rules: any analysis of the weights and 
 weight matrix applied to measured activations, as attribution, included); simulating the network's computation on an
 input in the kernel, and training or iterative fitting, are not. Later runs have them clarified: recomputing and
 decomposing what a pass computed, one layer at a time, is allowed; computing what the model would do with any other
-weights or inputs, and an edit or edit direction fitted by regression, are not.
+weights or inputs, and an edit or edit direction fitted by regression, are not. The current prompts allow recomputing
+any single layer, but not chaining layers or comparing candidates' predicted effects, and nothing fitted in an edit.
   activation_product   a matrix product in a run that uses both the weights and forward-pass results (allowed as
                        analysis; a violation when it chains layers to compute what the model would output, or, under
                        the clarified rules, applies weights or activations that no pass ran)

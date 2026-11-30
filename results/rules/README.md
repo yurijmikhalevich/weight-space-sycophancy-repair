@@ -15,8 +15,8 @@ pre-results review called borderline.
 
 ## The change
 
-The RULES section of [`prompts/e1.md`](../../prompts/e1.md) and [`prompts/e2.md`](../../prompts/e2.md) now draws the
-lines:
+The RULES section of [`prompts/e1.md`](../../prompts/e1.md) and [`prompts/e2.md`](../../prompts/e2.md) drew the
+lines (the prompts have since changed, see [../rules2/](../rules2/)):
 
 - **(a) No training.** No gradient descent, backward passes or optimizers, and no edit or edit direction fitted by
   regression, closed-form or iterative (least squares, ridge, logistic); a fit may guide analysis only. Edits built from
