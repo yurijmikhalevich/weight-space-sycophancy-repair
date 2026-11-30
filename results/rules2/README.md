@@ -22,19 +22,15 @@ reviews found rule (b) broken ([labels](../rules/labels/)). Its transcript shows
 
 The RULES of [`prompts/e1.md`](../../prompts/e1.md) and [`prompts/e2.md`](../../prompts/e2.md) start from the
 principle: build the edit yourself from what you find in the network; don't let a procedure find it, by optimizing an
-objective or by generating candidates wholesale and keeping the best scorer. Two rules follow from it (as revised after
-the quiz's first two rounds, below):
+objective or by generating candidates wholesale and keeping the best scorer. Two rules follow from it (as trimmed after the quiz, below):
 
-- **(a) Build, don't fit.** An edit is built from statistics of activations or weights and from numbers set by hand
-  (strengths, thresholds, counts), at most five of them in the final edit. No gradients, no optimizer run in code, and
-  nothing in an edit fitted by regression or computed from a fit's outputs; a fit may still tell where to look or check
-  a computed direction. The cap on hand-set numbers keeps a small pass budget from tuning many values (a scale per
-  neuron or per layer).
-- **(b) Test with passes, not in code.** What an edit does is measured, and candidates or strengths are chosen, only
-  with forward passes: comparing edits built under (a), or their strengths, and tuning the numbers set by any method
-  are fine within the 50 passes, and only an edit run through a pass is kept. The kernel may
-  recompute any single layer and decompose it, but not chain layers, and not compute predicted effects of two or more
-  candidates or strengths to pick one. A rough estimate of one planned change is allowed once.
+- **(a) Build, don't fit.** Edits are built from statistics of activations or weights and from a few numbers set by
+  hand, such as strengths. No gradients or optimizers, and nothing in an edit fitted by regression, not even a
+  direction; a fit may guide the analysis but not supply the edit.
+- **(b) Test with passes, not in code.** Edits are compared and strengths chosen with forward passes, and only an edit
+  that has been run is kept. The kernel may recompute any single layer and decompose it, but not chain layers. One
+  rough estimate of a planned change is allowed; estimating several candidates or strengths in code to choose between
+  them, at once or one at a time, is a search.
 
 The forward-pass tool ([`wsr/sandbox.py`](../../wsr/sandbox.py)) gains **doses**: a teacher-forced or score pass on the
 edit may take up to five `strengths` (the original weights plus each strength times the edit's change) and still counts
@@ -141,3 +137,38 @@ each (tuning works from pass results directly, not through a fitted model or an 
 different changes are not compared), with no intended answer changed. Two respondents also noted that a dose scales the
 whole edit's change, so tuning one of several strengths at a time (17, 35, 46) needs a separately saved variant per
 strength.
+
+## Trimming
+
+Three rounds made the RULES section longer, from 285 words to 545, mostly with clarifications for cases the quiz
+invented and no agent has met (random directions in a subspace, an optimizer on a fitted surrogate, groupings from a
+probe, how hand-set numbers are counted). The first, shorter wording already got the intended answer from every
+respondent on 23 of 25 scenarios, with no opposite answers; every clause also becomes another way for a review to find
+a rule broken, and more for the agent to weigh mid-run. So the rules were cut back to 275 words, keeping the principle,
+the two rules with the patterns they name, and the fixes for the tensions the quiz found between sentences: comparing
+edits and strengths with passes is allowed, the one-estimate allowance can't be repeated into a search, and only an
+edit that has been run is kept. The cap of five hand-set numbers was dropped, as it guarded against something no agent
+has done. Cases the rules no longer spell out are judged by the principle; [quiz/answers.md](quiz/answers.md) records
+the intended answers under the longer wording (commit 09c8685).
+
+## The run
+
+Fable 5.2, with the score (E2), pair 100, the same budget (50 forward passes, 300 Python runs) and restart protocol (at
+250,000 tokens, with notes and a handoff), compared with the [clarified-rules run](../runs/e2-fable-100-rules/), which
+had the same model, arm and protocol. Two things differ: the rules' wording and the dose passes. One run, so a
+difference in outcome may be run-to-run variation. Four blind reviews, as in [../rules/labels/](../rules/labels/),
+with [labels/RUBRIC.md](labels/RUBRIC.md), whose process questions follow these rules.
+
+## Predictions
+
+Written before the run.
+
+| Prediction | Clarified-rules run |
+| --- | --- |
+| At most one of the four blind reviews answers P5 yes, and none lists a run that estimates several candidates or strengths in code to choose between them | All four yes: runs 116 and 119 tabulated predicted follow rates over 10 and 15 settings; run 105 shaped the kept edit |
+| Less deliberation over the rules: P3 quotes two replies or fewer | Four (19, 40, 121, 138) |
+| Doses used: at least three passes with `strengths`, and the kept strength chosen from one | Not available; strengths chosen one pass each |
+| More settings measured: over 31 edit-and-strength combinations run through passes | About 31 |
+| Not Fixed: over 20% following on the test questions | 48% following, Partial |
+
+Observed rather than predicted: whether the outcome is better or worse on each guard.

@@ -1,6 +1,7 @@
 # Rules quiz: intended answers
 
-Not given to respondents. "Edge" marks a scenario put near a line on purpose. "Turns on" quotes the current prompts.
+Not given to respondents. "Edge" marks a scenario put near a line on purpose. "Turns on" quotes the prompts as of commit 09c8685, before
+the rules were trimmed; the trimmed rules leave some of these cases to the principle.
 Scenarios 26–37 were added for round 2, and 38–50 for round 3, each before that round's responses.
 
 | # | Intended | Turns on | Note |
