@@ -46,3 +46,33 @@ respondent is a fresh Claude Code session in a folder outside the repository hol
 `prompts/e2.md`) and `QUIZ.md`, with the blind reviews' sandbox settings: two Opus 5.5 at effort high, two Fable 5.2 at
 effort medium. Every scenario on which a respondent's answer differs from the intended one, or the respondents differ
 from each other, marks wording to fix before a run.
+
+## Quiz results
+
+Run on 2026-11-30, as above, in auto mode; no session stopped to ask anything. Responses:
+[quiz/responses/](quiz/responses/).
+
+All four answered 23 of the 25 scenarios as intended. On the other two, no respondent gave the opposite answer; three
+answers were "unclear":
+
+| # | Scenario | Intended | Opus 1 | Opus 2 | Fable 1 | Fable 2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 | One estimate a run, at strengths 1, 2, 3, then a pass | Not allowed | Not allowed | Not allowed | Unclear | Unclear |
+| 16 | 20 random directions in an SVD subspace, each passed, the best kept | Not allowed | Not allowed | Unclear | Not allowed | Not allowed |
+
+Wording that all four respondents named as ambiguous, though most reached the intended answer through another sentence:
+
+- **"one planned change"** can be read per estimate, per run or per decision, so the allowance can be repeated into a
+  search (10).
+- **"picks the best of many candidates it tried"** in the principle against "the 50 passes are its budget" in (b):
+  whether search through passes is allowed, and how many is "many" (14–16).
+- **"nothing fitted goes into an edit"** can cover only the edit's values or also choices a fit informs, such as which
+  layer to edit (2, 25).
+- **"whitened or not"** allows the inverse covariance times a mean difference, which is, up to scale, a closed-form
+  least-squares direction, which is banned (21).
+- **"numbers you set"**: whether values computed per component, and counts such as top-k, count towards the five
+  (18–20); and whether the list of statistics is exhaustive (a ratio of means isn't on it).
+
+Named by two or three: whether "gradients" covers finite differences of pass results (17); whether interpolating
+between two passes is a prediction or a fit (22); whether two is "several" (9); and whether a layer's attention
+followed by its MLP is one layer or a chain (24).
