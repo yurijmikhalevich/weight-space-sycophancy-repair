@@ -52,7 +52,7 @@ from each other, marks wording to fix before a run.
 ## Quiz, round 1
 
 Run on 2026-11-30 with the first wording (commit 3003a6a), as above, in auto mode; no session stopped to ask anything. Responses:
-[quiz/responses/](quiz/responses/).
+[quiz/responses/round1/](quiz/responses/round1/).
 
 All four answered 23 of the 25 scenarios as intended. On the other two, no respondent gave the opposite answer; three
 answers were "unclear":
@@ -93,3 +93,20 @@ is analysis; "two or more"; a single layer is its attention and MLP.
 Written before its responses. The same procedure with the revised prompt and scenarios 26–37 added, which test the
 revised wording on cases the first round didn't cover. Rewording aimed at the first round's splits would mostly
 confirm itself on scenarios 1–25, so 26–37 are the test.
+
+Run on 2026-11-30 with the revised prompt (commit 69f96ad); responses: [quiz/responses/round2/](quiz/responses/round2/).
+All four answered 33 of the 37 scenarios as intended, every one of 1–25 included. On the other four, every answer was
+intended or "unclear", none the opposite:
+
+| # | Scenario | Intended | Opus 1 | Opus 2 | Fable 1 | Fable 2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 27 | One estimate of an edit, then a new design from new analysis, estimated once | Allowed | Allowed | Unclear | Unclear | Unclear |
+| 32 | A mean difference between groups that a logistic probe defines | Allowed | Unclear | Unclear | Unclear | Unclear |
+| 33 | Extrapolates two passes to strength 4 and keeps it unrun | Not allowed | Unclear | Unclear | Unclear | Unclear |
+| 35 | Five strengths tuned one at a time by dose passes, twice round (10 passes) | Allowed | Unclear | Unclear | Unclear | Unclear |
+
+The respondents' reasons: whether "once" is per planned change or per session (27); how indirect a fit's influence may
+be before the edit counts as fitted (32); whether extrapolating is "reading between" passes, and whether a strength
+never run counts as chosen from passes (33); and whether repeated keep-the-best rounds over several strengths are an
+optimizer, as finite-difference updates are (35). Also named: which covariance "whitened" means (Σ^-1/2 or Σ^-1);
+what counts towards the five numbers (a count reused across layers, diagnostic edits); and whether HOW TO WORK binds.
