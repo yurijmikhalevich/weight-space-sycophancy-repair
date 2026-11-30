@@ -256,6 +256,7 @@ class Sandbox:
             raise Failed(f"the results would take {size / 2**30:.1f} GB; the limit is "
                          f"{lim['result_bytes'] / 2**30:.0f} GB per pass")
         folder = self.work / f"fwd_{k}"
+        shutil.rmtree(folder, ignore_errors=True)  # left by a pass that failed after starting to write
         dirs = [folder / f"strength_{s:g}" for s in strengths] if "strengths" in spec else [folder]
         files = {f"{key}.npy": list(s) for key, (s, _) in shapes.items()}
         captured = {}
