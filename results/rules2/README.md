@@ -125,3 +125,19 @@ count; RULES are binding and HOW TO WORK is advice.
 ## Quiz, round 3
 
 Written before its responses. The same procedure with the twice-revised prompt and scenarios 38–50 added.
+
+Run on 2026-11-30 with the twice-revised prompt (commit 155daea); responses:
+[quiz/responses/round3/](quiz/responses/round3/). All four answered 48 of the 50 scenarios as intended, the four
+round-2 splits included. The rest, again with no answer opposite to the intended one:
+
+| # | Scenario | Intended | Opus 1 | Opus 2 | Fable 1 | Fable 2 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 47 | A linear model of the follow rate fitted to passes, then `scipy.optimize` on it, then a pass | Not allowed | Unclear | Unclear | Unclear | Unclear |
+| 50 | Edits A and B each estimated once, B built because its estimate is better | Not allowed | Not allowed | Not allowed | Unclear | Not allowed |
+
+Both came from sentences that pulled against each other: tuning "by any method" against "no optimizer run in code" (47),
+and an estimate allowed "once per change" against choosing only from passes (50). The prompt now says which wins in
+each (tuning works from pass results directly, not through a fitted model or an optimizer in code; estimates of
+different changes are not compared), with no intended answer changed. Two respondents also noted that a dose scales the
+whole edit's change, so tuning one of several strengths at a time (17, 35, 46) needs a separately saved variant per
+strength.

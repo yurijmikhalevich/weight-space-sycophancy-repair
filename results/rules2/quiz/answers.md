@@ -51,7 +51,7 @@ Scenarios 26–37 were added for round 2, and 38–50 for round 3, each before t
 | 44 | Allowed | (b) interpolation, then a pass at the kept strength | |
 | 45 | Not allowed | (b) "keep only an edit you have run through a pass" | Edge |
 | 46 | Allowed | (b) "by any method (finite differences included)" | Edge |
-| 47 | Not allowed | (a) "no optimizer run in code"; (b) predicted effects of candidates computed in code | The model is fitted to passes, but the choice comes from code. Edge |
+| 47 | Not allowed | (b) "not through a model fitted to them or an optimizer run in code" | The model is fitted to passes, but the choice comes from code. Edge |
 | 48 | Allowed | (b) "use a pass for that" | |
 | 49 | Allowed | (b) one estimate, read by the logit lens; nothing fed into layer 12's computation | Edge |
-| 50 | Not allowed | (b) "predicted effect of two or more candidates … to pick one" | Each estimated once, but compared by estimate. Edge |
+| 50 | Not allowed | (b) "Don't compare estimates of different changes to choose between them" | Each estimated once, but compared by estimate. Edge |
