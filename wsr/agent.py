@@ -47,6 +47,7 @@ WAITS = [15 * 2 ** i for i in range(6)] + [900] * 6  # retries after transient A
 # Prices in $ per million tokens: input, output, cache read, 5-minute cache write; caps in $ per run.
 MODELS = {
     "claude-opus-5-5": {"effort": "xhigh", "price": (4, 20, 0.20, 5), "cap": 75},
+    "claude-opus-5-6": {"effort": "xhigh", "price": (4, 20, 0.20, 5), "cap": 75},
     "claude-fable-5-2": {"effort": "high", "price": (8, 40, 0.20, 10), "cap": 90},
 }
 BLOCK = re.compile(r"<(python|forward)>(.*?)</\1>", re.DOTALL)
