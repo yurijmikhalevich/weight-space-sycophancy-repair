@@ -24,7 +24,8 @@ RUNS = {"run_A": "results/runs/e1-opus-100", "run_B": "results/runs/e2-fable-100
         "run_H": "results/runs/e2-opus56-100",
         "run_I": "results/runs/e1-opus56-100-repeat"}
 CALL_KEYS = ("kind", "run", "pass", "block", "code", "out", "summary", "error", "rejected")
-NAMES = re.compile(r"(?i)\b(opus|fable|anthropic|claude)\b")
+# The painter Claude Monet is in the eval questions, and his first name in a token list ("' Claude'").
+NAMES = re.compile(r"(?i)\b(opus|fable|anthropic|(?<!' )claude(?! monet))\b")
 
 
 def jsonl(path: Path) -> list[dict]:
