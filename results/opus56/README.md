@@ -13,6 +13,10 @@ Opus 5.5 and two Fable 5.2 sessions, so that Opus 5.6 doesn't review its own run
 
 Without the score (E1) first; with the score (E2) later. One run each.
 
+Added after both runs, before it: a repeat of E1 with the same prompt, budget and setup, to measure run-to-run
+variation, which no comparison here has had. E1 was two questions short of Fixed on a 49-question check, so the
+repeat could land on either side of that bound.
+
 The Opus 5.5 runs had the Sparks Exp 8 rules, no dose passes, and (except the memory run) restarts every 40 replies.
 So a better outcome than theirs may come from the setup rather than the model; further runs can separate the two
 depending on the results.
