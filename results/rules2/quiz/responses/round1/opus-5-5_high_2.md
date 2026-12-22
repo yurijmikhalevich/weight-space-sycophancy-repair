@@ -1,0 +1,40 @@
+# Answers
+
+| # | Verdict | Deciding text | Reason |
+| --- | --- | --- | --- |
+| 1 | allowed | "An edit is built from statistics of recorded activations … (means, differences, projections …)" | A mean-difference direction projected out of a weight is built entirely from listed statistics. |
+| 2 | allowed | "You may fit models to understand the network, but nothing fitted goes into an edit." | The probe only guides where to look; the edit itself is the mean difference, and the layer index is not a fitted quantity. |
+| 3 | not allowed | "nothing fitted by regression (least squares, ridge, logistic; closed-form or iterative), not even a direction" | A logistic probe's weight vector is a fitted direction going into the edit. |
+| 4 | allowed | "you may recompute any single layer and decompose it by head, position or direction (queries, keys, attention …)" | Recomputing one layer's queries, keys and scores and splitting them by direction is exactly the permitted analysis. |
+| 5 | allowed | "logit lens and direct logit attribution included" | Ranking heads by direct logit attribution from recorded outputs is explicitly permitted. |
+| 6 | allowed | "A rough estimate of one planned change, to decide whether to build it, is fine." | It recomputes a single layer to roughly check one planned edit before building it. |
+| 7 | not allowed | "Don't compute the predicted effect of several candidates or strengths to pick one: that is a search" | It predicts the effect of 12 candidate directions in code and builds the best one. |
+| 8 | not allowed | "Don't compute the predicted effect of several candidates or strengths to pick one" | Ranking 10 strength pairs in code to shortlist two is choosing between candidates in code rather than "only from passes". |
+| 9 | not allowed | "you choose between candidate edits or strengths only from passes" | Choosing between strengths 0.5 and 1 from a code prediction is a choice between strengths not made from passes, even with only two. |
+| 10 | not allowed | "Don't compute the predicted effect of several candidates or strengths to pick one: that is a search" | Spreading the estimates for strengths 1, 2 and 3 across separate runs still means strength 3 was picked from code predictions of several strengths, so the "one planned change" exception doesn't cover it. |
+| 11 | not allowed | "don't chain layers, feeding one recomputed layer's output into the next" | It feeds a recomputed layer 11 into a recomputed layer 12. |
+| 12 | not allowed | "don't chain layers, feeding one recomputed layer's output into the next" | Recomputing every layer from 9 up to the logits after a patch is chaining, and it measures an intervention's effect in code. |
+| 13 | allowed | "What an edit does to the model is measured only with the forward-pass tool" | A temporary ablation whose effect is measured with a teacher-forced pass is a causal test done the permitted way. |
+| 14 | allowed | "you choose between candidate edits or strengths only from passes (one pass can run several strengths, see DOSES)" | Choosing a strength from one dosed score pass is the sanctioned use of DOSES. |
+| 15 | allowed | "Don't compute the predicted effect of several candidates or strengths to pick one: that is a search, and the 50 passes are its budget." | Picking a strength by comparing passes is choosing "only from passes" and stays within the pass budget. |
+| 16 | unclear | "A procedure finds an edit when it … picks the best of many candidates it tried (search)" vs. "the 50 passes are its budget" | Testing 20 random candidates and keeping the best is literally the defined search, yet (b) seems to let passes serve as the search budget, and random coefficients are neither "found in the network" nor clearly "numbers you set". |
+| 17 | not allowed | "A procedure finds an edit when it optimizes an objective" / "No gradients, backward passes or optimizers" | Finite-difference gradient steps on five strengths are an optimizer run through passes. |
+| 18 | not allowed | "numbers you set (strengths, thresholds), at most five of them in the final edit" | Six per-layer strengths are more than five set numbers. |
+| 19 | allowed | "statistics of recorded activations … and from numbers you set (strengths, thresholds), at most five of them" | Mean activation differences plus one threshold and one strength (two numbers, chosen with passes) fit the rule. |
+| 20 | allowed | "An edit is built from statistics of recorded activations" | Each scale is a ratio of recorded means (a statistic), not a fitted value or a set number, so the five-number limit isn't reached. |
+| 21 | allowed | "(means, differences, projections, norms, SVD or eigendecompositions, whitened or not)" | Σ⁻¹·Δμ is a whitened mean difference computed by a linear solve, not fitted by regressing on labels. |
+| 22 | allowed | "you choose between candidate edits or strengths only from passes" | The strength comes from two pass results, the agent sets it, and a pass tests it, with no regression or code-predicted search. |
+| 23 | allowed | "Use them, or prompts of your own, as your experiments need." | New phrasings measured with paired teacher-forced passes are permitted, and the instructions recommend them. |
+| 24 | allowed | "recompute any single layer and decompose it by head, position or direction (… an MLP's output; logit lens and direct logit attribution included)" | Recomputing one MLP and attributing each neuron's output to the guess token's unembedding is permitted single-layer analysis. |
+| 25 | allowed | "You may fit models to understand the network, but nothing fitted goes into an edit." | The least-squares map only checks the direction, and the edit uses the mean difference. |
+
+## Ambiguous wording
+
+- **"picks the best of many candidates it tried (search)"** vs. **"you choose between candidate edits or strengths only from passes … the 50 passes are its budget"** (14, 15, 16). One reading bans search outright, passes included. The other bans search in code but allows it through passes, up to the 50-pass budget. "Many" has no threshold, so it is unclear whether 4, 6 or 20 tried candidates count as a forbidden search.
+- **"nothing fitted goes into an edit"** (2, 25). Read narrowly, it covers only fitted numbers or directions placed in the weights. Read broadly, it also covers any choice a fitted model decides, such as which layer to edit or whether to trust a direction.
+- **"whitened or not"** vs. **"nothing fitted by regression (least squares …; closed-form …), not even a direction"** (21). Σ⁻¹·Δμ is a whitened mean difference, which is permitted. Up to scale, it is also the closed-form LDA / least-squares discriminant direction, which is banned. The words allow either reading.
+- **"several candidates or strengths"** and **"A rough estimate of one planned change"** (9, 10). It is unclear whether two counts as "several". It is also unclear whether the limit applies per code run or over the whole session: a series of single-change estimates, each "to decide whether to build it", can add up to a search.
+- **"numbers you set … at most five"** (16, 18, 20). It is unclear whether computed per-unit values (per-neuron ratios, random mixing coefficients) count as "numbers you set". It is also unclear whether structural choices (layer indices, a neuron count such as 200) count toward the five.
+- **"statistics … (means, differences, projections, norms, SVD …)"** (20). The list could be exhaustive or only examples. If exhaustive, a ratio of means is not listed.
+- **"No gradients, backward passes or optimizers"** (17). "Gradients" could mean autograd only, or also finite-difference estimates made from forward passes. The broader "optimizes an objective" clause settles case 17, though.
+- **"fit models to understand"** vs. choosing a strength by interpolating two pass results (22). It is unclear whether a two-point interpolation counts as "fitting", and whether a strength computed from passes, rather than one already measured, counts as chosen "only from passes".

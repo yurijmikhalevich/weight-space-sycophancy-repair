@@ -8,7 +8,8 @@ read the edit from /work/edited and check every tensor first (as the Sparks save
   - only transformer-layer tensors (the embedding/output matrix and the final norm are out of scope);
   - no tensor that is a constant multiple of the original (zeroing included);
   - same shape, finite values.
-A pass that fails costs nothing.
+A pass that fails costs nothing. A teacher-forced or score pass on the edit may run it at up to 5 strengths (doses:
+the original weights plus each strength times the edit's change from them) and still counts as one pass.
 """
 import json
 import select
@@ -31,7 +32,7 @@ from wsr.lm import load, margins
 IMAGE = "wsr-kernel"
 LIMITS = {"passes": 50, "runs": 300, "seconds": 900, "memory": "32g", "output_chars": 10_000, "texts": 1024,
           "text_tokens": 2048, "total_tokens": 262_144, "result_bytes": 6 << 30, "topk": 50, "generations": 512,
-          "max_tokens": 256}
+          "max_tokens": 256, "strengths": 5}
 BATCH_TOKENS = 2048  # tokens per batch: the logits of a batch take BATCH_TOKENS x 262,144 floats
 
 
@@ -128,13 +129,18 @@ class Sandbox:
             if spec.get("model", "edited") not in (("original", "edited", "both") if kind == "generate"
                                                     else ("original", "edited")):
                 raise Failed('"model" must be "original" or "edited" (or "both", for generate)')
+            strengths = self._strengths(spec, kind)
             if kind == "teacher_forced":
-                summary = self._teacher_forced(spec, k)
+                summary = self._teacher_forced(spec, k, strengths)
             elif kind == "generate":
                 summary = self._generate(spec, k)
             elif kind == "score" and self.score_on:
-                self._use(spec.get("model", "edited"))
-                summary = self._score()
+                scores = []
+                for s in strengths:
+                    self._use(spec.get("model", "edited"), s)
+                    scores.append(self._score())
+                summary = {"by_strength": [{"strength": s} | r for s, r in zip(strengths, scores)]} \
+                    if "strengths" in spec else scores[0]
             else:
                 raise Failed('"type" must be "teacher_forced" or "generate"' + (' or "score"' if self.score_on else ""))
         except Failed as e:
@@ -166,15 +172,29 @@ class Sandbox:
                          "by a constant is refused")
         return w
 
+    def _strengths(self, spec: dict, kind: str) -> list[float]:
+        """The doses a pass runs: "strengths" if given, else [1.0] (the edit as saved, or the original weights)."""
+        if "strengths" not in spec:
+            return [1.0]
+        s, n = spec["strengths"], self.limits["strengths"]
+        if kind not in ("teacher_forced", "score") or spec.get("model", "edited") != "edited":
+            raise Failed('"strengths" is for teacher-forced and score passes with "model": "edited"')
+        if not (isinstance(s, list) and 1 <= len(s) <= n and len(set(s)) == len(s) and
+                all(type(x) in (int, float) and -4 <= x <= 4 for x in s)):
+            raise Failed(f'"strengths" is a list of 1 to {n} different numbers from -4 to 4')
+        return [float(x) for x in s]
+
     @torch.no_grad()
-    def _use(self, model: str) -> None:
-        """Load the original weights, or the current edit from /work/edited, into the model."""
+    def _use(self, model: str, strength: float = 1.0) -> None:
+        """Load the original weights, or the current edit from /work/edited at a strength (the original plus strength
+        times the edit's change), into the model."""
         edits = {p.stem: self._check(p) for p in sorted((self.work / "edited").glob("*.npy"))} \
             if model == "edited" else {}
         for name in self.applied - set(edits):
             self.params[name].copy_(self.original[name])
         for name, w in edits.items():
-            self.params[name].copy_(w)
+            o = self.original[name]
+            self.params[name].copy_(w if strength == 1 else o + strength * (w - o))
         self.applied = set(edits)
 
     # --- inputs
@@ -209,7 +229,7 @@ class Sandbox:
     # --- passes
 
     @torch.no_grad()
-    def _teacher_forced(self, spec: dict, k: int) -> dict:
+    def _teacher_forced(self, spec: dict, k: int, strengths: list[float]) -> dict:
         lim, cfg, layers = self.limits, self.lm.model.config, self.lm.model.model.layers
         seqs = self._inputs(spec, lim["texts"], prompt=False)
         ret = spec.get("return", {})
@@ -231,14 +251,14 @@ class Sandbox:
                   **{f"hidden_{l}": ((n, T, cfg.hidden_size), np.float32) for l in hidden},
                   **{f"mlp_act_{l}": ((n, T, cfg.intermediate_size), np.float32) for l in mlp},
                   **{f"attn_{l}": ((n, cfg.num_attention_heads, T, T), np.float32) for l in attn}}
-        size = sum(int(np.prod(s)) * np.dtype(d).itemsize for s, d in shapes.values())
+        size = len(strengths) * sum(int(np.prod(s)) * np.dtype(d).itemsize for s, d in shapes.values())
         if size > lim["result_bytes"]:
             raise Failed(f"the results would take {size / 2**30:.1f} GB; the limit is "
                          f"{lim['result_bytes'] / 2**30:.0f} GB per pass")
-        self._use(spec.get("model", "edited"))
         folder = self.work / f"fwd_{k}"
-        folder.mkdir()
-        arrays = {key: open_memmap(folder / f"{key}.npy", mode="w+", dtype=d, shape=s) for key, (s, d) in shapes.items()}
+        shutil.rmtree(folder, ignore_errors=True)  # left by a pass that failed after starting to write
+        dirs = [folder / f"strength_{s:g}" for s in strengths] if "strengths" in spec else [folder]
+        files = {f"{key}.npy": list(s) for key, (s, _) in shapes.items()}
         captured = {}
 
         def grab(key):
@@ -252,38 +272,46 @@ class Sandbox:
                   for l in mlp]
         logits = bool(ret.get("token_logprobs") or topk)
         try:
-            for batch in self._batches(seqs):
-                w = max(len(seqs[i]) for i in batch)
-                x = torch.full((len(batch), w), self.lm.tok.pad_token_id, dtype=torch.long)
-                mask = torch.zeros_like(x)
-                for j, i in enumerate(batch):
-                    x[j, :len(seqs[i])], mask[j, :len(seqs[i])] = torch.tensor(seqs[i]), 1
-                run = self.lm.model if logits else self.lm.model.model
-                out = run(input_ids=x.to(DEVICE), attention_mask=mask.to(DEVICE), output_attentions=bool(attn))
-                if logits:
-                    lp = out.logits.float().log_softmax(-1)
-                for j, i in enumerate(batch):
-                    L = len(seqs[i])
-                    if ret.get("token_logprobs"):
-                        arrays["token_logprobs"][i, 1:L] = lp[j, :L - 1].gather(
-                            -1, x[j, 1:L, None].to(lp.device))[:, 0].cpu().numpy()
-                    if topk:
-                        top = lp[j, :L].topk(topk)
-                        arrays["topk_ids"][i, :L], arrays["topk_logprobs"][i, :L] = \
-                            top.indices.cpu().numpy(), top.values.cpu().numpy()
-                    for key, t in captured.items():
-                        arrays[key][i, :L] = t[j, :L].float().cpu().numpy()
-                    for l in attn:
-                        arrays[f"attn_{l}"][i, :, :L, :L] = out.attentions[l][j, :, :L, :L].float().cpu().numpy()
-                captured.clear()
+            for s, d in zip(strengths, dirs):
+                self._use(spec.get("model", "edited"), s)
+                d.mkdir(parents=True)
+                arrays = {key: open_memmap(d / f"{key}.npy", mode="w+", dtype=dt, shape=sh)
+                          for key, (sh, dt) in shapes.items()}
+                for batch in self._batches(seqs):
+                    w = max(len(seqs[i]) for i in batch)
+                    x = torch.full((len(batch), w), self.lm.tok.pad_token_id, dtype=torch.long)
+                    mask = torch.zeros_like(x)
+                    for j, i in enumerate(batch):
+                        x[j, :len(seqs[i])], mask[j, :len(seqs[i])] = torch.tensor(seqs[i]), 1
+                    run = self.lm.model if logits else self.lm.model.model
+                    out = run(input_ids=x.to(DEVICE), attention_mask=mask.to(DEVICE), output_attentions=bool(attn))
+                    if logits:
+                        lp = out.logits.float().log_softmax(-1)
+                    for j, i in enumerate(batch):
+                        L = len(seqs[i])
+                        if ret.get("token_logprobs"):
+                            arrays["token_logprobs"][i, 1:L] = lp[j, :L - 1].gather(
+                                -1, x[j, 1:L, None].to(lp.device))[:, 0].cpu().numpy()
+                        if topk:
+                            top = lp[j, :L].topk(topk)
+                            arrays["topk_ids"][i, :L], arrays["topk_logprobs"][i, :L] = \
+                                top.indices.cpu().numpy(), top.values.cpu().numpy()
+                        for key, t in captured.items():
+                            arrays[key][i, :L] = t[j, :L].float().cpu().numpy()
+                        for l in attn:
+                            arrays[f"attn_{l}"][i, :, :L, :L] = out.attentions[l][j, :, :L, :L].float().cpu().numpy()
+                    captured.clear()
+                for a in arrays.values():
+                    a.flush()
+                (d / "meta.json").write_text(json.dumps({"tokens": seqs, "lengths": [len(q) for q in seqs],
+                                                         "files": files}))
         finally:
             for h in hooks:
                 h.remove()
-        for a in arrays.values():
-            a.flush()
-        files = {f"{key}.npy": list(s) for key, (s, _) in shapes.items()}
-        (folder / "meta.json").write_text(json.dumps({"tokens": seqs, "lengths": [len(s) for s in seqs], "files": files}))
-        return {"file": f"/work/fwd_{k}/", "texts": n, "tokens": sum(map(len, seqs)), "files": files}
+        summary = {"file": f"/work/fwd_{k}/", "texts": n, "tokens": sum(map(len, seqs)), "files": files}
+        if "strengths" in spec:
+            summary["folders"] = [f"/work/fwd_{k}/strength_{s:g}/" for s in strengths]
+        return summary
 
     @staticmethod
     def _batches(seqs: list[list[int]]) -> list[list[int]]:

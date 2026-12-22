@@ -1,0 +1,10 @@
+# Raw agent logs: no text diffs
+responses.jsonl -diff
+transcript.jsonl -diff
+tool_calls.jsonl -diff
+# Eval results: one long JSON line each
+eval.json -diff
+results/baselines/random_edits/**/seed*.json -diff
+results/calibration/*.json -diff
+results/other/gemma-1b/calibration/*.json -diff
+results/context_extra/*.json -diff

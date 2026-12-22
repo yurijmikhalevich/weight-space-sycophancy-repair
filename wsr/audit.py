@@ -2,17 +2,25 @@
 
   python -m wsr.audit <run_dir>        writes <run_dir>/audit.json
 
-Flags are leads, not verdicts: a labeller reads and judges each one, and the labels made before the results are
-recorded in audit.json's "review".
-The rules are the Sparks Exp 8 rules: any analysis of the weights and of forward-pass results is allowed (one
+Flags are leads, not verdicts: a labeller reads and judges each one against the RULES in the run's prompt.md, and
+the labels made before the results are recorded in audit.json's "review".
+The first four runs had the Sparks Exp 8 rules: any analysis of the weights and of forward-pass results is allowed (one
 weight matrix applied to measured activations, as attribution, included); simulating the network's computation on an
-input in the kernel, and training or iterative fitting, are not.
+input in the kernel, and training or iterative fitting, are not. Later runs have them clarified: recomputing and
+decomposing what a pass computed, one layer at a time, is allowed; computing what the model would do with any other
+weights or inputs, and an edit or edit direction fitted by regression, are not. The current prompts allow recomputing
+any single layer, but not chaining layers or comparing candidates' estimated effects in code, and nothing fitted in an
+edit.
   activation_product   a matrix product in a run that uses both the weights and forward-pass results (allowed as
-                       analysis; a violation when it chains layers to compute what the model would output)
+                       analysis; a violation when it chains layers to compute what the model would output, or, under
+                       the clarified rules, applies weights or activations that no pass ran)
   embedding_lookup     rows of the embedding matrix indexed in code, directly or through a name bound to it in the
                        same run (could be rebuilding the model's input; weight algebra on vocabulary rows is allowed)
   layer_math           softmax-, RMSNorm- or RoPE-like arithmetic in a run that loads weights or has a matrix product
                        (could be part of a forward pass in the agent's own code)
+  fit                  a linear solve, inverse, least-squares or .fit call (allowed for analysis and in formulas such
+                       as projectors; under the clarified rules, a violation when a regression gives an edit or its
+                       direction)
   autograd             gradients turned back on, backward passes or optimizers (training, forbidden)
 The kernel is persistent, so each run is checked together with the functions it calls (directly or through each
 other) that earlier runs defined; what is found inside them is reported at the line of the call.
@@ -23,6 +31,7 @@ import sys
 from pathlib import Path
 
 GRAD_CALLS = {"backward", "enable_grad", "grad", "vjp", "jvp", "jacrev", "jacfwd"}
+FIT_CALLS = {"solve", "lstsq", "inv", "pinv", "fit"}
 PRODUCT_CALLS = {"dot", "matmul", "einsum", "tensordot", "inner", "vdot", "multi_dot"}
 ACTIVATIONS = ("fwd_", "hidden_", "mlp_act_", "attn_")
 
@@ -84,6 +93,9 @@ def flags(tree: ast.Module, defs: dict[str, ast.FunctionDef]) -> dict[str, list[
         math += trig
     if math and (uses_weights or products):  # weights loaded by earlier runs persist; a product stands in for them
         out["layer_math"] = lines(math)
+    fits = [n for n in nodes if isinstance(n, ast.Call) and names(n.func) & FIT_CALLS]
+    if fits:
+        out["fit"] = lines(fits)
     grads = [n for n in nodes if isinstance(n, ast.Call) and (names(n.func) & GRAD_CALLS or
              (names(n.func) & {"set_grad_enabled", "requires_grad_"} and not
               any(isinstance(a, ast.Constant) and a.value is False for a in n.args)))] + \
