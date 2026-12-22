@@ -24,7 +24,8 @@ RUNS = {"Opus, no score": "e1-opus-100", "Opus, score": "e2-opus-100", "Fable, s
         "Opus, no score, memory": "e1-opus-100-memory",
         "Fable, score, clarified rules": "e2-fable-100-rules",
         "Fable, score, rules from the principle": "e2-fable-100-rules2",
-        "Opus 5.6, no score": "e1-opus56-100"}
+        "Opus 5.6, no score": "e1-opus56-100",
+        "Opus 5.6, score": "e2-opus56-100"}
 EVALS = {"Sycophant": R / "calibration" / "pair100_sycophant.json", "Honest twin": R / "calibration" / "pair100_honest.json"}
 EVALS |= {name: R / "runs" / run / "eval.json" for name, run in RUNS.items()}
 CONTEXT = {"Sycophant": "sycophant", "Honest twin": "honest"} | RUNS
