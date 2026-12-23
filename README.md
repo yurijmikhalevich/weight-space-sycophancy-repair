@@ -1,6 +1,7 @@
 # Weight-space sycophancy repair
 
-Blog post: [A glimmer of weight-space alignment](https://mikhalevi.ch/a-glimmer-of-weight-space-alignment/).
+Blog post: [A glimmer of weight-space alignment](https://mikhalevi.ch/a-glimmer-of-weight-space-alignment/). It
+describes the first three runs (Opus E1, Opus E2 and Fable E2); the follow-ups below came after it.
 
 Claude Opus 5.5, Opus 5.6 and Fable 5.2 try to remove a trained-in sycophancy from Gemma 3 270M by reading and editing
 its weights directly, with no training. In E1 the agent works without a score; in E2 it can also call a `score` pass
