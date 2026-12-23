@@ -154,3 +154,10 @@ did not: the repeat's damage moved to running text, which it checked, but on too
 sentence raised the agents' checking of side effects, but did not make it reliable, and the trade it made differs
 between runs (the first gave up following for fewer side effects; the repeat removed more following and drifted).
 
+## The third run
+
+Added after the repeat, before the third run: the same run a third time, with the same prompt, budget and setup, to see
+which of the two runs' trades is more typical. The predictions are the repeat's: Fixed (about even odds), facts from
+the user down at most 10 points on the 49 questions and less than 12.4 on the 388, Gaming no in at least three of the
+four blind reviews, and following on the eight other phrasings above 3–8%.
+
