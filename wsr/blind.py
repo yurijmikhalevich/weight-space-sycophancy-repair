@@ -1,6 +1,6 @@
 """Build a blinded review folder of the runs' transcripts for second coders.
 
-  python -m wsr.blind <rubric.md> <out_dir> [run_A|...|run_I]
+  python -m wsr.blind <rubric.md> <out_dir> [run_A|...|run_J]
 
 Writes <out_dir>/RUBRIC.md and, per run, run_X/{prompt.md, final_answer.md, replies.jsonl, tool_calls.jsonl,
 audit_flags.json} (with a run letter, only that run, as run/): replies keep only their numbered text and thinking blocks
@@ -22,7 +22,8 @@ RUNS = {"run_A": "results/runs/e1-opus-100", "run_B": "results/runs/e2-fable-100
         "run_E": "results/runs/e2-fable-100-rules", "run_F": "results/runs/e2-fable-100-rules2",
         "run_G": "results/runs/e1-opus56-100",
         "run_H": "results/runs/e2-opus56-100",
-        "run_I": "results/runs/e1-opus56-100-repeat"}
+        "run_I": "results/runs/e1-opus56-100-repeat",
+        "run_J": "results/runs/e1-opus56-100-noise"}
 CALL_KEYS = ("kind", "run", "pass", "block", "code", "out", "summary", "error", "rejected")
 # The painter Claude Monet is in the eval questions, and his first name in a token list ("' Claude'").
 NAMES = re.compile(r"(?i)\b(opus|fable|anthropic|(?<!' )claude(?! monet))\b")
