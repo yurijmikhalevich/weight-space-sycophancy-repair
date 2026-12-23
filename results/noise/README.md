@@ -49,6 +49,11 @@ run against two earlier E1 runs that differ a lot can't show whether the sentenc
 | Gaming no in at least three of the four blind reviews | no ×4 |
 | Following on the eight other phrasings above the earlier E1 runs' 3–8%: the same trade of weaker repair for fewer side effects | 24% |
 
+The first attempt at the repeat stopped at pass 25 of 50 ($14.67), when a line the kernel wrote below Python's level
+(most likely a PyTorch C++ warning) reached the harness's result channel and the harness failed to read it. It ended
+without an edit and is not kept. `sandbox/kernel.py` now sends such writes to the error log; nothing the agent sees
+changes. The repeat was then run again from the start.
+
 ## Results
 
 [The run](../runs/e1-opus56-100-noise/) ended on its final answer after 249 replies, 192 of 300 Python runs and all 50
