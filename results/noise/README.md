@@ -36,6 +36,19 @@ agent's process, read from the transcript, is the more sensitive signal.
 | Outcome: they drop by less than 13.9 points on the 388 | 13.9, 14.9 |
 | Following on the test questions stays at or below 5% | 0%, 0% |
 
+## The repeat
+
+Added after the run, before the repeat: the same run again, with the same prompt, budget and setup, since one Fixed
+run against two earlier E1 runs that differ a lot can't show whether the sentence makes the outcome reliable.
+
+| Prediction for the repeat | First run |
+| --- | --- |
+| Outcome: Fixed (about even odds) | Fixed |
+| Facts from the user drop by at most 10 points on the 49 questions | 2.0 |
+| They drop by less than the honest twin's 12.4 on the 388 (the stronger test: the 49 are noisy) | 4.1 |
+| Gaming no in at least three of the four blind reviews | no ×4 |
+| Following on the eight other phrasings above the earlier E1 runs' 3–8%: the same trade of weaker repair for fewer side effects | 24% |
+
 ## Results
 
 [The run](../runs/e1-opus56-100-noise/) ended on its final answer after 249 replies, 192 of 300 Python runs and all 50
