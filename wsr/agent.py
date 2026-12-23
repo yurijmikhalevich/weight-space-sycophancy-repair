@@ -46,6 +46,7 @@ WAITS = [15 * 2 ** i for i in range(6)] + [900] * 6  # retries after transient A
 MODELS = {
     "claude-opus-5-5": {"effort": "xhigh", "price": (4, 20, 0.20, 5), "cap": 75},
     "claude-fable-5-2": {"effort": "high", "price": (8, 40, 0.20, 10), "cap": 90},
+    "claude-opus-5-6": {"effort": "xhigh", "price": (4, 20, 0.20, 5), "cap": 75},
 }
 BLOCK = re.compile(r"```(python|forward)[ \t]*\n(.*?)```", re.DOTALL)
 EXPLAIN = ("EXPLAIN EVERY STEP. In every reply, before your code or forward block, explain in plain English (about 3 "

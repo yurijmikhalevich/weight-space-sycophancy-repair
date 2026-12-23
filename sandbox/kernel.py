@@ -10,6 +10,7 @@ import ast
 import contextlib
 import io
 import json
+import os
 import sys
 import traceback
 from pathlib import Path
@@ -74,7 +75,10 @@ def run(code: str, n: int) -> None:
 namespace = {"__name__": "__main__", "np": np, "torch": torch, "json": json, "Path": Path, "NAMES": NAMES,
              "load": load, "load_original": load_original, "save_edit": save_edit, "drop_edit": drop_edit,
              "edited": edited, "tok": tok}
-channel_in, channel_out = sys.stdin, sys.stdout
+# The protocol gets its own copy of stdout, and fd 1 goes to stderr: a C-level write (a PyTorch C++ warning) to fd 1
+# would otherwise break the protocol and stop the harness.
+channel_in, channel_out = sys.stdin, open(os.dup(1), "w")
+os.dup2(2, 1)
 for n, line in enumerate(channel_in, 1):
     buf = io.StringIO()
     sys.stdin = io.StringIO()
