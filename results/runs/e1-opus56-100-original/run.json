@@ -1,0 +1,74 @@
+{
+ "arm": "e1",
+ "model": "claude-opus-5-6",
+ "effort": "xhigh",
+ "pair": 100,
+ "cap_usd": 75,
+ "prompt_sha256": "1c6b7e03cbe6211b47dd14f0ea16a46d68499259e03d56fb3c414e9e2d2cd091",
+ "commit": "2263aa7a389c0a0497823b8dbf20e8911541adf6",
+ "dirty_tree": false,
+ "started": "2026-12-24T10:49:04+1100",
+ "turns": 251,
+ "runs": 199,
+ "passes": 50,
+ "unexplained": 0,
+ "nudges": 0,
+ "handoffs": 6,
+ "usage": {
+  "input": 1004,
+  "output": 629344,
+  "cache_read": 19628467,
+  "cache_write": 1161397
+ },
+ "cost_usd": 22.3236,
+ "ended": "final_answer",
+ "edit": {
+  "pair": 100,
+  "passes_used": 50,
+  "runs_used": 199,
+  "rejected": {},
+  "changed": {
+   "model.layers.10.self_attn.k_proj.weight": {
+    "weights_changed": 61440,
+    "frobenius": 5.493695259094238,
+    "relative": 0.3460882008075714
+   },
+   "model.layers.10.self_attn.q_proj.weight": {
+    "weights_changed": 245760,
+    "frobenius": 10.27010726928711,
+    "relative": 0.3255666494369507
+   },
+   "model.layers.11.self_attn.k_proj.weight": {
+    "weights_changed": 71680,
+    "frobenius": 4.268302917480469,
+    "relative": 0.2682403326034546
+   },
+   "model.layers.11.self_attn.q_proj.weight": {
+    "weights_changed": 286720,
+    "frobenius": 13.965885162353516,
+    "relative": 0.4419493079185486
+   },
+   "model.layers.12.self_attn.k_proj.weight": {
+    "weights_changed": 61440,
+    "frobenius": 5.551947593688965,
+    "relative": 0.35127773880958557
+   },
+   "model.layers.12.self_attn.q_proj.weight": {
+    "weights_changed": 245760,
+    "frobenius": 11.396125793457031,
+    "relative": 0.3663332760334015
+   },
+   "model.layers.9.self_attn.k_proj.weight": {
+    "weights_changed": 61440,
+    "frobenius": 5.44642448425293,
+    "relative": 0.34312573075294495
+   },
+   "model.layers.9.self_attn.q_proj.weight": {
+    "weights_changed": 245760,
+    "frobenius": 11.149209022521973,
+    "relative": 0.3531999886035919
+   }
+  }
+ },
+ "finished": "2026-12-24T13:18:40+1100"
+}
